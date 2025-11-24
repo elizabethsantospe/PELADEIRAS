@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerador de Times de Vôlei</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Times de Vôlei">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/ios-filled/100/7749f8/volleyball.png">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <style>
+    html, body {
+      background: linear-gradient(135deg, #e0e7ff 0%, #fdf6fd 100%);
+      margin:0; padding:0;
+      min-height: 100dvh;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #22223b;
+      overscroll-behavior-y: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #root { min-height: 100dvh; }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding-bottom: 40px;
+    }
+    .p-4 { padding: 1.5rem 1rem 1rem 1rem; }
+    .space-y-4 > * + * { margin-top: 1.5rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .rounded-lg { border-radius: 1rem; }
+    .rounded { border-radius: 0.75rem; }
+    .rounded-md { border-radius: 0.5rem; }
+    .border { border: 1px solid #e5e7eb; }
+    .p-2 { padding: 0.9rem 1rem; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .gap-2 > * + * { margin-top: 0.9rem; }
+    .gap-4 > * + * { margin-top: 1.5rem; }
+    .items-end { align-items: flex-end; }
+    .mb-2 { margin-bottom: 0.8rem; }
+    .mt-4 { margin-top: 1.2rem; }
+    .mt-6 { margin-top: 1.6rem; }
+    .w-full { width:100%; }
+    .text-xl { font-size: 1.65rem; }
+    .text-lg { font-size: 1.16rem; }
+    .text-base { font-size: 1.08rem; }
+    .text-center { text-align: center; }
+    .text-gray { color:#64748b; }
+    .text-primary { color: #7749f8; }
+    .list-disc { list-style-type: disc; }
+    .list-inside { padding-left: 1em; }
+    .col-title {
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      text-align: center;
+      color: #7749f8;
+      letter-spacing: .01em;
+      font-size: 1.1rem;
+      background: #f5f3ff;
+      border-radius: 0.7rem;
+      padding: 0.18rem 0;
+    }
+    .ordem-num {
+      display: inline-block;
+      min-width: 1.7em;
+      text-align: right;
+      color: #7749f8;
+      font-weight: bold;
+      font-size: 1.11em;
+      letter-spacing: .01em;
+    }
+    .card {
+      background: #f9f8fe;
+      border-radius: 1rem;
+      box-shadow: 0 2px 18px #d6d6e71a, 0 1.5px 2.5px #d6d6e722;
+      margin-bottom: 1rem;
+      border: 1.5px solid #e0e7ff;
+      transition: box-shadow 0.17s;
+    }
+    /* Estilos compactos para visualização móvel */
+    .card-content { padding: 0.8rem 1rem; }
+    .teams-table { display: flex; gap:0.6rem; overflow-x:auto; padding-bottom:0.4rem; margin-bottom: 0.2rem;}
+    .teams-cell { background: #fff; border-radius: 0.8rem; box-shadow: 0 2px 8px #d6d6e733; padding: 0.6rem 0.8rem; min-width: 150px; font-size:0.95rem; margin-bottom: 0.6rem; border: 1.5px solid #e0e7ff;}
+    .teams-header { font-weight: 700; color: #7749f8; text-align: center; font-size: 1.05em; margin-bottom: 0.2rem; letter-spacing: .01em;}
+    .button, .button-secondary {
+      background: linear-gradient(90deg,#7749f8 10%,#ad63f6 100%);
+      color: #fff;
+      border: none;
+      padding: 1rem 1.2rem;
+      border-radius: 0.8rem;
+      font-size: 1.17rem;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      margin-top: 0.2rem;
+      width: 100%;
+      box-shadow: 0 2px 8px #b794f41a;
+      transition: background 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      outline:none;
+      border-bottom: 2.5px solid #d6bcfa;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .button:active { background: #5f3dcc; }
+    .button-secondary {
+      background: #fff;
+      color: #7749f8;
+      border: 1.2px solid #d6bcfa;
+      border-bottom: 2.5px solid #d6bcfa;
+      font-weight: 600;
+    }
+    .button-secondary:active { background: #f5f3ff;}
+    .button-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      border-bottom: 2.5px solid #e0e7ff;
+    }
+    input, select {
+      font-size: 1.13rem;
+      padding: 1.05rem 1.1rem;
+      border: 1.5px solid #e0e7ff;
+      border-radius: 0.7rem;
+      margin-bottom: 0.45rem;
+      width: 100%;
+      background: #f8fafc;
+      outline: none;
+      box-sizing: border-box;
+      transition: border 0.17s;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input:focus, select:focus { border: 1.5px solid #7749f8; }
+    input[type=checkbox] { width:1.35em; height:1.35em; margin:0 0.6em 0 0; accent-color: #7749f8;}
+    
+    label { cursor:pointer; font-size:1.08rem; line-height:1.5; background: #fff; border-radius: 0.6rem; padding: 0.25rem 0.4rem; margin-bottom: 0.2rem; display: flex; align-items: center; transition: background 0.12s;}
+    label:active { background: #f3e8ff; }
+    ::-webkit-scrollbar {height:7px; background: #f5f3ff; border-radius:6px;}
+    ::-webkit-scrollbar-thumb {background: #d6bcfa; border-radius:6px;}
+    .player-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .player-name-container { 
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-grow: 1; 
+        margin-left: 0.5rem;
+    }
+    
+    .delete-button { 
+        background: none;
+        border: none;
+        color: #ef4444; 
+        cursor: pointer;
+        font-size: 1.15rem;
+        padding: 0;
+        margin-left: 0.5rem;
+        line-height: 1;
+        opacity: 0.8;
+        transition: opacity 0.1s;
+        flex-shrink: 0;
+        -webkit-tap-highlight-color: transparent;
+        height: 1.5em; 
+        display: flex;
+        align-items: center;
+        padding-left: 0.3rem;
+    }
+    .delete-button:hover { opacity: 1; }
+    .player-nivel {
+        font-size: 0.9em;
+        font-weight: 600;
+        color: #7749f8;
+        background: #f5f3ff;
+        padding: 0.1em 0.5em;
+        border-radius: 0.5em;
+        margin-left: 0.5rem;
+        white-space: nowrap;
+    }
+    /* ESTILOS PARA O FORMULÁRIO DE CADASTRO */
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+    .form-row input, .form-row select {
+      margin-bottom: 0;
+    }
+    .form-row > * {
+      flex: 1;
+    }
+    .form-row .input-group-name {
+        flex: 2; 
+    }
+    .form-row .input-group-checkbox {
+        flex: 1; 
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+    }
+    .form-row .input-group-checkbox label {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0;
+        background: none;
+        padding: 0;
+    }
+    .form-row .input-group-checkbox input[type=checkbox] {
+        width: 1.3em;
+        height: 1.3em;
+        margin-right: 0.5rem;
+    }
+    /* Estilos responsivos */
+    @media (max-width: 600px) { 
+      .form-row { flex-direction: column; gap: 0.5rem; }
+      .form-row .input-group-name { flex: 1; }
+      .form-row .input-group-checkbox { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+
+    function Button({ children, variant, ...props }) {
+      let className = "button";
+      if (variant === "secondary") className = "button-secondary";
+      if (props.disabled) className += " button-disabled";
+      return <button className={className} {...props}>{children}</button>;
+    }
+
+    function Card({ children }) {
+      return <div className="card">{children}</div>;
+    }
+    function CardContent({ children, className }) {
+      return <div className={"card-content " + (className || "")}>{children}</div>;
+    }
+
+    const ATLETAS_FIXAS = [
+      // LEVANTADORAS
+      { id: 1, nome: "ANA LIMA", nivel: "LEVANTADORA" },
+      { id: 2, nome: "KILMA", nivel: "LEVANTADORA" },
+      { id: 3, nome: "ROSE", nivel: "LEVANTADORA" },
+
+      // JOGADORAS GERAIS (Níveis substituídos por 'JOGADORA')
+      { id: 4, nome: "ALE", nivel: 'JOGADORA' },
+      { id: 5, nome: "ANNE", nivel: 'JOGADORA' },
+      { id: 6, nome: "BETH", nivel: 'JOGADORA' },
+      { id: 7, nome: "DÉA", nivel: 'JOGADORA' },
+      { id: 8, nome: "ELAYNE", nivel: 'JOGADORA' },
+      { id: 9, nome: "FATINHA", nivel: 'JOGADORA' },
+      { id: 10, nome: "FLÁVIA", nivel: 'JOGADORA' },
+      { id: 11, nome: "JULIANA", nivel: 'JOGADORA' },
+      { id: 12, nome: "JÉSSICA", nivel: 'JOGADORA' },
+      { id: 13, nome: "JÔ", nivel: 'JOGADORA' },
+      { id: 14, nome: "KARINA", nivel: 'JOGADORA' },
+      { id: 15, nome: "MARI", nivel: 'JOGADORA' },
+      { id: 16, nome: "MIRA", nivel: 'JOGADORA' },
+      { id: 17, nome: "WANDINHA", nivel: 'JOGADORA' },
+      { id: 18, nome: "LEYLA", nivel: 'JOGADORA' },
+      { id: 19, nome: "BETINHA", nivel: 'JOGADORA' },
+      { id: 20, nome: "MARCLEIDE", nivel: 'JOGADORA' },
+      { id: 21, nome: "MARCELO", nivel: 'JOGADORA' },
+      { id: 22, nome: "ANINHA", nivel: 'JOGADORA' },
+      { id: 23, nome: "CONVIDADA_N1_1", nivel: 'JOGADORA' },
+      { id: 24, nome: "CONVIDADA_N1_2", nivel: 'JOGADORA' },
+      { id: 25, nome: "CONVIDADA_N1_3", nivel: 'JOGADORA' },
+      { id: 26, nome: "CONVIDADA_N1_4", nivel: 'JOGADORA' },
+    ];
+    
+    // Funções disponíveis
+    const NIVEIS_FUNCAO = ['LEVANTADORA', 'JOGADORA'];
+
+    // COMPONENTE DE CADASTRO
+    function CadastroAtleta({ onCadastrar }) {
+        const [nome, setNome] = React.useState('');
+        const [isLevantadora, setIsLevantadora] = React.useState(false);
+
+        const handleSubmit = (e) => {
+            e.preventDefault();
+            if (!nome.trim()) {
+                alert("Por favor, digite o nome da atleta.");
+                return;
+            }
+            
+            // Define o nível como Levantadora ou Jogadora (o padrão)
+            const novoNivel = isLevantadora ? "LEVANTADORA" : 'JOGADORA';
+
+            onCadastrar({ nome: nome.toUpperCase().trim(), nivel: novoNivel });
+            setNome('');
+            // Resetar o estado do formulário
+            setIsLevantadora(false); 
+        };
+
+        return (
+            <Card>
+                <CardContent>
+                    <h3 className="font-semibold text-base mb-2">Cadastrar Nova Atleta</h3>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-row">
+                            <div className="input-group-name" style={{flex: '3'}}>
+                                <input
+                                    type="text"
+                                    placeholder="Nome da Atleta (ex: MARIA)"
+                                    value={nome}
+                                    onChange={(e) => setNome(e.target.value)}
+                                    maxLength="30"
+                                    required
+                                />
+                            </div>
+                            <div className="input-group-checkbox" style={{flex: '1'}}>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={isLevantadora}
+                                        onChange={(e) => setIsLevantadora(e.target.checked)}
+                                    />
+                                    Levantadora
+                                </label>
+                            </div>
+                        </div>
+                        <Button type="submit" style={{marginTop: '0.5rem', padding: '0.8rem 1.2rem', fontSize: '1.05rem'}}>
+                            Adicionar Atleta
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    function VoleiApp() {
+      const getInitialState = (key, defaultValue) => {
+        const saved = localStorage.getItem(key);
+        // Garante que a lista inicial é a lista fixa mapeada para ter a propriedade 'jogos'
+        if (key === 'atletas' && !saved) {
+             return ATLETAS_FIXAS.map(a => ({...a, jogos: 0}));
+        }
+        // Se a atleta for carregada do cache com nível numérico ou 'GERAL', converte para 'JOGADORA'
+        if (key === 'atletas' && saved) {
+            const parsedAtletas = JSON.parse(saved);
+            return parsedAtletas.map(a => ({
+                ...a, 
+                // Garante que o nível é um dos novos padrões
+                nivel: a.nivel === 'LEVANTADORA' ? 'LEVANTADORA' : 'JOGADORA'
+            }));
+        }
+        return saved ? JSON.parse(saved) : defaultValue;
+      };
+
+      const [atletas, setAtletas] = React.useState(() =>
+        getInitialState('atletas', ATLETAS_FIXAS.map(a => ({...a, jogos: 0})))
+      );
+      const [presentes, setPresentes] = React.useState(() => getInitialState('presentes', []));
+      const [ordem, setOrdem] = React.useState(() => getInitialState('ordem', []));
+      const [times, setTimes] = React.useState([]);
+      const [historicoPartidas, setHistoricoPartidas] = React.useState(() => getInitialState('historicoPartidas', []));
+      const [ultimoTimeGerado, setUltimoTimeGerado] = React.useState(null);
+
+      // Efeitos para salvar no localStorage
+      React.useEffect(() => { localStorage.setItem('atletas', JSON.stringify(atletas)); }, [atletas]);
+      React.useEffect(() => { localStorage.setItem('presentes', JSON.stringify(presentes)); }, [presentes]);
+      React.useEffect(() => { localStorage.setItem('ordem', JSON.stringify(ordem)); }, [ordem]);
+      React.useEffect(() => { localStorage.setItem('historicoPartidas', JSON.stringify(historicoPartidas)); }, [historicoPartidas]);
+
+      // Alerta para evitar fechar a página com a presença marcada
+      React.useEffect(() => {
+        const handleBeforeUnload = (event) => {
+          if (presentes.length > 0) {
+            event.preventDefault();
+            event.returnValue = '';
+          }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => {
+          window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+      }, [presentes]);
+
+      const marcarPresenca = (id) => {
+        if (!presentes.includes(id)) {
+          setPresentes([...presentes, id]);
+          setOrdem([...ordem.filter((oid) => oid !== id), id]);
+        } else {
+          setPresentes(presentes.filter((pid) => pid !== id));
+          setOrdem(ordem.filter((oid) => oid !== id));
+        }
+      };
+
+      const removerAtleta = (id) => {
+          setAtletas(atletas.filter(a => a.id !== id));
+          setPresentes(presentes.filter(pid => pid !== id));
+          setOrdem(ordem.filter(oid => oid !== id));
+          setTimes([]); 
+          setUltimoTimeGerado(null);
+      };
+
+      // FUNÇÃO PARA ALTERAR A FUNÇÃO (LEVANTADORA/JOGADORA)
+      const alterarNivelAtleta = (id, novoNivel) => {
+          setAtletas(atletas.map(a => 
+              a.id === id ? { ...a, nivel: novoNivel } : a
+          ));
+          // Limpa os times gerados para evitar inconsistências
+          setTimes([]); 
+          setUltimoTimeGerado(null);
+      };
+
+      const cadastrarNovaAtleta = (novaAtleta) => {
+          // Finds the max ID to ensure a unique ID for the new athlete
+          const maxId = atletas.length > 0 ? Math.max(...atletas.map(a => a.id)) : 0;
+          const novoId = maxId + 1;
+          const nomeExiste = atletas.some(a => a.nome === novaAtleta.nome);
+
+          if (nomeExiste) {
+              alert(`A atleta "${novaAtleta.nome}" já existe na lista.`);
+              return;
+          }
+
+          const novaListaAtletas = [
+              ...atletas,
+              { id: novoId, nome: novaAtleta.nome, nivel: novaAtleta.nivel, jogos: 0 }
+          ];
+          setAtletas(novaListaAtletas);
+      };
+
+      const gerarTimes = () => {
+        // Filtra e pega apenas as atletas presentes, na ordem de presença.
+        const selecionadas = ordem
+          .map((id) => atletas.find((j) => j.id === id && presentes.includes(id)))
+          .filter(Boolean);
+
+        // Ordenação principal: menos jogos, depois ordem de presença
+        const ordenadas = [...selecionadas].sort((a, b) => {
+          if (a.jogos !== b.jogos) return a.jogos - b.jogos;
+          return ordem.indexOf(a.id) - ordem.indexOf(b.id);
+        });
+
+        const time1 = [];
+        const time2 = [];
+        const MAX_LEVANTADORAS = 1;
+        const MAX_JOGADORAS = 5;
+        const MAX_TOTAL = 6;
+
+        // Função auxiliar para contar o número de levantadoras e jogadoras num time
+        const contarTipo = (time) => ({
+            levantadoras: time.filter(j => j.nivel === 'LEVANTADORA').length,
+            jogadoras: time.filter(j => j.nivel !== 'LEVANTADORA').length,
+            total: time.length
+        });
+
+        // Loop principal: percorre as jogadoras priorizadas (menos jogos, depois ordem de presença)
+        for (const jogador of ordenadas) {
+            const stats1 = contarTipo(time1);
+            const stats2 = contarTipo(time2);
+            
+            let timeAlvo = null;
+            
+            const isLevantadora = jogador.nivel === 'LEVANTADORA';
+            const maxTipo = isLevantadora ? MAX_LEVANTADORAS : MAX_JOGADORAS;
+
+            // Checa se o Time 1 pode receber o jogador (limite total E limite de função)
+            const podeT1 = stats1.total < MAX_TOTAL && 
+                           (isLevantadora ? stats1.levantadoras < maxTipo : stats1.jogadoras < maxTipo);
+                           
+            // Checa se o Time 2 pode receber o jogador (limite total E limite de função)
+            const podeT2 = stats2.total < MAX_TOTAL && 
+                           (isLevantadora ? stats2.levantadoras < maxTipo : stats2.jogadoras < maxTipo);
+
+            if (podeT1 && podeT2) {
+                // Ambos podem: Escolhe o time menor (critério de balanceamento)
+                if (stats1.total <= stats2.total) {
+                    timeAlvo = time1;
+                } else {
+                    timeAlvo = time2;
+                }
+            } else if (podeT1) {
+                timeAlvo = time1;
+            } else if (podeT2) {
+                timeAlvo = time2;
+            }
+            // Se nenhum pode, o jogador é ignorado (reserva/sem vaga).
+
+            if (timeAlvo) {
+                timeAlvo.push(jogador);
+            }
+        }
+
+
+        // Atualiza a contagem de jogos
+        const jogadoresNosTimes = [...time1, ...time2];
+        const idsJogadoresNosTimes = jogadoresNosTimes.map(j => j.id);
+
+        const novosAtletas = atletas.map(a => {
+          if (idsJogadoresNosTimes.includes(a.id)) {
+            return { ...a, jogos: a.jogos + 1 };
+          }
+          return a;
+        });
+
+        const novaPartida = { time1: time1, time2: time2, data: new Date().toLocaleString() };
+
+        setAtletas(novosAtletas);
+        setTimes([time1, time2]);
+        setHistoricoPartidas([...historicoPartidas, novaPartida]);
+        setUltimoTimeGerado([time1.map(j => j?.id), time2.map(j => j?.id)]);
+      };
+
+      const desfazerGeracao = () => {
+        if (!ultimoTimeGerado) return;
+
+        const [idsTime1, idsTime2] = ultimoTimeGerado;
+        const idsUltimaGeracao = [...idsTime1, ...idsTime2].filter(Boolean);
+
+        const atletasAtualizados = atletas.map(a => {
+            if (idsUltimaGeracao.includes(a.id)) {
+                return { ...a, jogos: a.jogos - 1 };
+            }
+            return a;
+        });
+
+        setAtletas(atletasAtualizados);
+        setHistoricoPartidas(historicoPartidas.slice(0, -1));
+        setTimes([]);
+        setUltimoTimeGerado(null);
+      };
+
+      const limparPresencas = () => {
+        if (!window.confirm("Você tem certeza que deseja FINALIZAR? Isso irá limpar a lista de presença, os times gerados, ZERAR a contagem de jogos de todas as atletas e LIMPAR o histórico de partidas.")) {
+            return;
+        }
+
+        // 1. Zera a contagem de jogos de todas as atletas
+        const atletasZeradas = atletas.map(a => ({ ...a, jogos: 0 }));
+        setAtletas(atletasZeradas); 
+        
+        // 2. Limpa o histórico de partidas
+        setHistoricoPartidas([]); 
+        
+        // 3. Limpa estados relacionados à partida atual
+        setPresentes([]);
+        setOrdem([]);
+        setTimes([]);
+        setUltimoTimeGerado(null);
+
+        // 4. Remove itens do localStorage para garantir a persistência (atletas será atualizado pelo useEffect)
+        localStorage.removeItem('presentes');
+        localStorage.removeItem('ordem');
+        localStorage.removeItem('historicoPartidas');
+      };
+
+      // Lista única, ordenada por nome para exibição na presença
+      const atletasOrdenadas = React.useMemo(() => {
+        return [...atletas].sort((a, b) => a.nome.localeCompare(b.nome));
+      }, [atletas]);
+
+      function ordemStr(jogadoraId) {
+        const idx = ordem.indexOf(jogadoraId);
+        return presentes.includes(jogadoraId) ? (idx + 1) : "";
+      }
+      
+      const formatarNivel = (nivel) => {
+        // Mostra a função apenas se for Levantadora
+        return nivel === 'LEVANTADORA' ? 'LEVANTADORA' : '';
+      };
+      
+      const formatarNivelEstatistica = (nivel) => {
+        // Mostra a função apenas se for Levantadora, senão retorna vazio (oculta)
+        if (nivel === 'LEVANTADORA') return 'LEVANTADORA';
+        return '';
+      };
+
+      return (
+        <div className="container p-4 space-y-4" style={{WebkitUserSelect:'none',userSelect:'none'}}>
+          <h1 className="text-xl font-bold text-center" style={{color:'#7749f8'}}>Gerador de Times de Vôlei</h1>
+
+          <CadastroAtleta 
+              onCadastrar={cadastrarNovaAtleta}
+          />
+
+          {/* Lista de presença com controle de função editável */}
+          <div>
+            <h2 className="font-semibold text-lg text-center mb-2">Lista de Atletas Fixas</h2>
+            {atletasOrdenadas.length === 0 && (
+                <div style={{ color: "#bbb", textAlign: "center" }}>Nenhuma atleta cadastrada.</div>
+            )}
+            {atletasOrdenadas.map((j) => (
+                <label key={j.id} style={{ marginBottom: 4 }}>
+                    <div className="player-details">
+                        <input
+                            type="checkbox"
+                            checked={presentes.includes(j.id)}
+                            onChange={() => marcarPresenca(j.id)}
+                        />
+                        <div className="player-name-container">
+                            <span>
+                                {presentes.includes(j.id) && (
+                                    <span className="ordem-num">{ordemStr(j.id)}.</span>
+                                )}
+                                {j.nome}
+                            </span>
+                            
+                            {/* CONTROLE DE FUNÇÃO EDITÁVEL SIMPLIFICADO */}
+                            <select
+                                value={j.nivel}
+                                onChange={(e) => {
+                                    const novoNivel = e.target.value;
+                                    alterarNivelAtleta(j.id, novoNivel);
+                                }}
+                                style={{ 
+                                    padding: '0.2rem 0.5rem', 
+                                    fontSize: '0.9em', 
+                                    border: '1px solid #d6bcfa', 
+                                    borderRadius: '0.5em', 
+                                    height: 'auto', 
+                                    marginBottom: 0, 
+                                    width: 'auto', 
+                                    flex: 'none',
+                                    color: j.nivel === 'LEVANTADORA' ? '#7749f8' : '#22223b'
+                                }}
+                            >
+                                {NIVEIS_FUNCAO.map(n => (
+                                    <option key={n} value={n}>{n}</option>
+                                ))}
+                            </select>
+                            {/* FIM CONTROLE DE FUNÇÃO EDITÁVEL SIMPLIFICADO */}
+
+                            <button
+                                className="delete-button"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    if (window.confirm(`Tem certeza que deseja remover ${j.nome} da lista de atletas fixas?`)) {
+                                        removerAtleta(j.id);
+                                    }
+                                }}
+                                title={`Remover ${j.nome}`}
+                            >
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </label>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-2 flex-wrap" style={{maxWidth:540, margin:'0 auto'}}>
+            <Button onClick={gerarTimes} disabled={presentes.length < 2}>Gerar Times ({presentes.length} presentes)</Button>
+            {times.length > 0 && <Button variant="secondary" onClick={desfazerGeracao}>Desfazer Geração</Button>}
+            <Button variant="secondary" onClick={limparPresencas}>Finalizar</Button>
+          </div>
+
+          {times.length > 0 && (
+            <div className="space-y-4 mt-4">
+              <div className="teams-table">
+                <div>
+                  <div className="teams-header">Time 1 ({times[0].length})</div>
+                  <div className="teams-cell">
+                    {times[0].map((j, idx) =>
+                      j ? (
+                        <div key={j.id}>
+                          {j.nome} {formatarNivel(j.nivel) && ` - ${formatarNivel(j.nivel)}`}
+                        </div>
+                      ) : null
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <div className="teams-header">Time 2 ({times[1].length})</div>
+                  <div className="teams-cell">
+                    {times[1].map((j, idx) =>
+                      j ? (
+                        <div key={j.id}>
+                          {j.nome} {formatarNivel(j.nivel) && ` - ${formatarNivel(j.nivel)}`}
+                        </div>
+                      ) : null
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          <div className="mt-6">
+                <h2 className="font-semibold text-lg">Estatísticas de Participação</h2>
+                <ul className="list-disc list-inside">
+                  {[...atletas]
+                    .filter((j) => j.jogos > 0)
+                    .sort((a, b) => a.nome.localeCompare(b.nome))
+                    .map((j) => (
+                      <li key={j.id}>
+                        {j.nome} {formatarNivelEstatistica(j.nivel) && `(${formatarNivelEstatistica(j.nivel)})`} - Jogos: {j.jogos}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+
+          {historicoPartidas.length > 0 && (
+            <div className="space-y-4 mt-4">
+              <h2 className="font-semibold text-lg text-center mb-2">Histórico de Partidas</h2>
+              {historicoPartidas.map((partida, index) => (
+                <div key={index} className="card">
+                  <CardContent>
+                    <div className="font-semibold text-base mb-2">Partida {index + 1} - {partida.data}</div>
+                    <div className="teams-table">
+                        <div>
+                          <div className="teams-header">Time 1</div>
+                          <div className="teams-cell">
+                            {partida.time1.map((j) =>
+                              j ? (
+                                <div key={j.id}>
+                                  {j.nome} {formatarNivel(j.nivel) && ` - ${formatarNivel(j.nivel)}`} (Jogos: {j.jogos})
+                                </div>
+                              ) : null
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="teams-header">Time 2</div>
+                          <div className="teams-cell">
+                            {partida.time2.map((j) =>
+                              j ? (
+                                <div key={j.id}>
+                                  {j.nome} {formatarNivel(j.nivel) && ` - ${formatarNivel(j.nivel)}`} (Jogos: {j.jogos})
+                                </div>
+                              ) : null
+                            )}
+                          </div>
+                        </div>
+                    </div>
+                  </CardContent>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<VoleiApp />);
+  </script>
+</body>
+
+</html>
